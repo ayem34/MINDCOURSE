@@ -6,6 +6,7 @@ import AssistantChat from '../components/AssistantChat'
 import DocumentsPanel from '../components/DocumentsPanel'
 import GlossaryPanel from '../components/GlossaryPanel'
 import PlanEditor from '../components/PlanEditor'
+import RevisionPanel from '../components/RevisionPanel'
 import { Badge, Button, EmptyState, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { api, downloadFile } from '../lib/api'
 import { LECTURE_STATUS, formatDate } from '../lib/format'
@@ -56,6 +57,7 @@ function LecturesTab({ subject }: { subject: Subject }) {
 const SUBJECT_TABS: Tab[] = [
   { id: 'seances', label: 'Séances', render: (s) => <LecturesTab subject={s} /> },
   { id: 'assistant', label: 'Assistant', render: (s) => <AssistantChat key={s.id} subject={s} /> },
+  { id: 'revision', label: 'Révision', render: (s) => <RevisionPanel key={s.id} subject={s} /> },
   { id: 'documents', label: 'Documents', render: (s) => <DocumentsPanel subjectId={s.id} /> },
   { id: 'glossaire', label: 'Glossaire', render: (s) => <GlossaryPanel subjectId={s.id} /> },
   { id: 'plan', label: 'Plan du cours', render: (s) => <PlanEditor key={s.chapters.map((c) => c.id).join()} subjectId={s.id} chapters={s.chapters} /> },

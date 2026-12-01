@@ -8,6 +8,8 @@ import type {
   CourseDocument,
   DocumentPage,
   ExplainMode,
+  Flashcard,
+  Grade,
   Explanation,
   GlossaryTerm,
   HealthResponse,
@@ -16,8 +18,11 @@ import type {
   Marker,
   NoteLevel,
   ProcessingJob,
+  Progress,
+  QuizQuestion,
   Photo,
   RecordingSummary,
+  RevisionSheet,
   Slot,
   SlotProposal,
   Subject,
@@ -258,4 +263,21 @@ export const api = {
     if (source.text) form.append('text', source.text)
     return request<{ chapters: string[] }>(`/subjects/${subjectId}/chapters/extract`, { method: 'POST', form })
   },
+
+  dueCards: (subjectId?: number) => request<Flashcard[]>(`/flashcards/due${subjectId ? `?subject_id=${subjectId}` : ''}`),
+  cards: (subjectId: number) => request<Flashcard[]>(`/subjects/${subjectId}/flashcards`),
+  createCard: (subjectId: number, front: string, back: string) =>
+    request<Flashcard>(`/subjects/${subjectId}/flashcards`, { method: 'POST', body: { front, back } }),
+  deleteCard: (id: number) => request<void>(`/flashcards/${id}`, { method: 'DELETE' }),
+  reviewCard: (id: number, grade: Grade) => request<Flashcard>(`/flashcards/${id}/review`, { method: 'POST', body: { grade } }),
+  generateCards: (lectureId: number) => request<{ created: number }>(`/lectures/${lectureId}/flashcards/generate`, { method: 'POST' }),
+  quiz: (subjectId: number, data: { lecture_ids?: number[]; count?: number; focus_weak?: boolean }) =>
+    request<{ questions: QuizQuestion[] }>(`/subjects/${subjectId}/quiz`, { method: 'POST', body: data }),
+  saveAttempt: (subjectId: number, questions: (QuizQuestion & { chosen_index: number | null })[]) =>
+    request<{ id: number; score: number; total: number }>(`/subjects/${subjectId}/quiz/attempts`, { method: 'POST', body: { questions } }),
+  progress: (subjectId: number) => request<Progress>(`/subjects/${subjectId}/progress`),
+  sheet: (subjectId: number) => request<RevisionSheet>(`/subjects/${subjectId}/sheet`),
+  generateSheet: (subjectId: number) => request<RevisionSheet>(`/subjects/${subjectId}/sheet`, { method: 'POST' }),
+  revisionPlan: (subjectId: number, exam_date: string, exam_title: string) =>
+    request<Task[]>(`/subjects/${subjectId}/revision-plan`, { method: 'POST', body: { exam_date, exam_title } }),
 }

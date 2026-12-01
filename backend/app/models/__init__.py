@@ -6,6 +6,7 @@ from app.models.knowledge import Explanation, KnowledgeChunk, SourceType
 from app.models.lecture import Lecture, LectureStatus
 from app.models.notes import JobStatus, LectureNote, NoteLevel, ProcessingJob, TranscriptSegment
 from app.models.planning import SuggestionStatus, Task, TaskKind, TaskPriority, TaskStatus, TimetableSlot
+from app.models.revision import Flashcard, QuizAttempt, RevisionSheet
 from app.models.subject import Chapter, GlossaryTerm, Subject
 from app.models.user import RefreshToken, User
 
@@ -16,6 +17,7 @@ __all__ = [
     "DocumentPage",
     "DocumentStatus",
     "Explanation",
+    "Flashcard",
     "GlossaryTerm",
     "JobStatus",
     "KnowledgeChunk",
@@ -27,7 +29,9 @@ __all__ = [
     "MarkerKind",
     "NoteLevel",
     "ProcessingJob",
+    "QuizAttempt",
     "RefreshToken",
+    "RevisionSheet",
     "SourceType",
     "Subject",
     "SuggestionStatus",

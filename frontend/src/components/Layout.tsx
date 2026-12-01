@@ -7,6 +7,7 @@ const NAV = [
   { to: '/matieres', label: 'Matières' },
   { to: '/taches', label: 'Tâches' },
   { to: '/assistant', label: 'Assistant' },
+  { to: '/revision', label: 'Révision' },
 ]
 
 export default function Layout() {

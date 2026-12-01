@@ -212,3 +212,36 @@ export type SlotProposal = {
   end_time: string
   room: string
 }
+
+export type Flashcard = {
+  id: number
+  subject_id: number
+  lecture_id: number | null
+  front: string
+  back: string
+  interval_days: number
+  repetitions: number
+  due_on: string
+}
+
+export type Grade = 'again' | 'hard' | 'good' | 'easy'
+
+export type QuizQuestion = {
+  question: string
+  choices: string[]
+  answer_index: number
+  explanation: string
+  notion: string
+}
+
+export type Progress = {
+  quiz_count: number
+  average_percent: number | null
+  recent_scores: number[]
+  weak_notions: { notion: string; misses: number }[]
+  cards_total: number
+  cards_due: number
+  cards_mastered: number
+}
+
+export type RevisionSheet = { content: string; lecture_count: number; created_at: string }

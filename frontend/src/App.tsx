@@ -7,6 +7,7 @@ import AssistantPage from './pages/AssistantPage'
 import AuthPage from './pages/AuthPage'
 import LecturePage from './pages/LecturePage'
 import RecordPage from './pages/RecordPage'
+import RevisionPage from './pages/RevisionPage'
 import SubjectPage from './pages/SubjectPage'
 import SubjectsPage from './pages/SubjectsPage'
 import TasksPage from './pages/TasksPage'
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <TodayPage /> },
           { path: '/taches', element: <TasksPage /> },
+          { path: '/revision', element: <RevisionPage /> },
           { path: '/emploi-du-temps', element: <TimetablePage /> },
           { path: '/matieres', element: <SubjectsPage /> },
           { path: '/assistant', element: <AssistantPage /> },
