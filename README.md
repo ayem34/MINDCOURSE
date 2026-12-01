@@ -7,19 +7,19 @@ Il enregistre le cours entier (sans limite de durée), le transcrit, le rédige 
 au niveau universitaire, explique ce que l'étudiant n'a pas compris et suit ses tâches
 (devoirs, rendus, examens).
 
-## Fonctionnalités prévues (V1, livrées par lots)
+## Fonctionnalités (V1)
 
 | Lot | Contenu |
 | --- | --- |
-| 0 | Socle du projet : structure, configuration, base de données, page de santé |
-| 1 | Compte et connexion ; matières, séances, plan du cours |
-| 2 | Enregistrement dans le navigateur par tranches d'1 minute (hors ligne), marqueurs, photo du tableau, chargement des documents du cours |
-| 3 | Transcription horodatée + notes rédigées |
-| 4 | « Explique-moi » + agent qui répond aux questions à partir des cours (RAG), avec citations |
-| 5 | Tâches (manuelles et suggérées), agenda, rappels |
-| 6 | Export PDF et Word |
-| 7 | Glossaire par matière, import de l'emploi du temps |
-| 8 | Quiz, flashcards, planning de révision |
+| 0 | Socle : structure, configuration, base de données, page de santé |
+| 1 | Compte et connexion ; matières, plan du cours, séances |
+| 2 | Enregistrement dans le navigateur par tranches d'1 minute, hors ligne ; marqueurs « Important » / « Pas compris » ; photo du tableau ; documents du cours (PDF, Word, PowerPoint, photo) |
+| 3 | Transcription horodatée + notes rédigées (Fidèle, Polycopié, Simplifié), formules LaTeX, sources cliquables |
+| 4 | Assistant qui répond à partir des cours avec citations (vu en cours / en partie / prévu au plan / hors cours) + « Explique-moi » |
+| 5 | Tâches (dont celles annoncées par le professeur), emploi du temps, écran « Aujourd'hui », rappels |
+| 6 | Export Word (séance ou cours complet) et PDF |
+| 7 | Glossaire par matière, import du plan et de l'emploi du temps par photo |
+| 8 | Flashcards à répétition espacée, quiz, progression, fiche de synthèse, plan de révision avant examen |
 
 ## Stack technique
 
@@ -45,7 +45,7 @@ mindcourse/
 
 ## Lancer le projet en local
 
-Prérequis : Python 3.12+, Node 20+, Docker.
+Prérequis : Python 3.12+, Node 20+, Docker, et ffmpeg (pour importer un fichier audio).
 
 **1. La base de données**
 
@@ -76,6 +76,31 @@ npm run dev
 ```
 
 Ouvrir <http://localhost:5173> : la page affiche l'état de l'API et de la base de données.
+
+## Brancher une vraie IA
+
+Par défaut (`*_PROVIDER=fake`), l'application tourne sans clé avec des réponses de démonstration.
+Pour de vraies transcriptions et de vraies notes, dans `backend/.env` :
+
+```bash
+TRANSCRIPTION_PROVIDER=groq
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_...            # clé gratuite sur https://console.groq.com
+EMBEDDING_PROVIDER=openai       # recherche de l'assistant (ou "ollama" en local)
+OPENAI_API_KEY=sk-...
+```
+
+Puis redémarre le backend. Les modèles se changent avec `TRANSCRIPTION_MODEL`, `LLM_MODEL`, `VISION_MODEL`, `EMBEDDING_MODEL`.
+
+## Tester sur le téléphone
+
+Le navigateur n'autorise le micro que sur une adresse sécurisée (HTTPS) ou `localhost`.
+Depuis le téléphone, `http://192.168.x.x:5173` ne suffit donc pas pour enregistrer : il faut
+soit mettre l'application en ligne en HTTPS, soit créer un tunnel HTTPS vers ton ordinateur,
+par exemple `cloudflared tunnel --url http://localhost:5173`.
+
+Une fois ouverte sur le téléphone, ajoute-la à l'écran d'accueil (menu du navigateur →
+« Ajouter à l'écran d'accueil ») : elle s'ouvre alors comme une application.
 
 ## Tests
 

@@ -31,7 +31,7 @@ export default function TodayPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm capitalize text-slate-500">{date}</p>
+        <p className="text-sm text-slate-500 first-letter:uppercase">{date}</p>
         <h1 className="text-2xl font-semibold text-slate-900">Bonjour {user?.full_name.split(' ')[0]}</h1>
       </div>
 

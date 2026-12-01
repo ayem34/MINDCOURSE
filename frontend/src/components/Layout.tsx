@@ -20,7 +20,8 @@ export default function Layout() {
           <NavLink to="/" className="text-lg font-semibold text-indigo-800">
             MindCourse
           </NavLink>
-          <nav className="flex items-center gap-1 overflow-x-auto text-sm">
+          {/* Ordinateur et tablette : menu en haut */}
+          <nav className="hidden items-center gap-1 text-sm sm:flex">
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
@@ -34,18 +35,36 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <button
-            onClick={logout}
-            className="whitespace-nowrap text-sm text-slate-500 hover:text-slate-800"
-            title={user?.email}
-          >
+          <button onClick={logout} className="whitespace-nowrap text-sm text-slate-500 hover:text-slate-800" title={user?.email}>
             Déconnexion
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-6">
+
+      <main className="mx-auto max-w-4xl px-4 pb-24 pt-6 sm:pb-6">
         <Outlet />
       </main>
+
+      {/* Téléphone : barre d'onglets en bas, à portée de pouce */}
+      <nav className="no-print fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+        {NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === '/'}
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 py-2.5 text-[11px] ${isActive ? 'font-semibold text-indigo-800' : 'text-slate-500'}`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span className={`h-1 w-6 rounded-full ${isActive ? 'bg-indigo-700' : 'bg-transparent'}`} />
+                {item.label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }

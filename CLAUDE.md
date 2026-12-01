@@ -25,17 +25,14 @@ Principes non négociables :
 - IA derrière deux interfaces : `TranscriptionProvider` et `LLMProvider`, chacune avec une version
   `local` (développement) et une version API (`groq`, `openai`). On change par configuration, jamais dans le code métier.
 
-## Ordre des lots
+## Lots
 
-0. Socle (structure, configuration, santé) — fait
-1. Compte et connexion ; matières, séances, plan du cours
-2. Enregistrement web par tranches, hors ligne ; marqueurs ; photo du tableau ; chargement des documents
-3. Transcription horodatée + notes rédigées
-4. « Explique-moi » + agent RAG avec citations
-5. Tâches, agenda, rappels
-6. Export PDF et Word
-7. Glossaire par matière, import de l'emploi du temps
-8. Quiz, flashcards, planning de révision
+Les lots 0 à 8 de la V1 sont faits (voir le README). Pistes suivantes, à concevoir avant de coder :
+
+- rappels envoyés par le serveur, application fermée (Web Push) ;
+- mise en ligne (HTTPS obligatoire pour le micro), stockage objet S3 ;
+- application Android (Capacitor) seulement si le navigateur coupe trop souvent le micro ;
+- accès pour les amis testeurs : quotas d'heures par compte.
 
 ## Façon de travailler
 
