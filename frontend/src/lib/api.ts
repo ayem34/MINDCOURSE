@@ -132,6 +132,22 @@ export async function requestBlob(path: string): Promise<Blob> {
   return response.blob()
 }
 
+/** Télécharge un fichier protégé (export Word…) sous le nom donné par le serveur. */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const send = () => fetch(`/api/v1${path}`, { headers: { Authorization: `Bearer ${tokens.access() ?? ''}` } })
+  let response = await send()
+  if (response.status === 401 && (await refreshTokens())) response = await send()
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+  const disposition = response.headers.get('content-disposition') ?? ''
+  const match = disposition.match(/filename\*=UTF-8''([^;]+)/)
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = match ? decodeURIComponent(match[1]) : fallbackName
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 export const api = {
   health: () => request<HealthResponse>('/health', { auth: false }),
 

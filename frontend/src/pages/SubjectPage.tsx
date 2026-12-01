@@ -6,7 +6,7 @@ import AssistantChat from '../components/AssistantChat'
 import DocumentsPanel from '../components/DocumentsPanel'
 import PlanEditor from '../components/PlanEditor'
 import { Badge, Button, EmptyState, ErrorBox, PageHeader, Spinner } from '../components/ui'
-import { api } from '../lib/api'
+import { api, downloadFile } from '../lib/api'
 import { LECTURE_STATUS, formatDate } from '../lib/format'
 import type { Subject } from '../lib/types'
 
@@ -66,6 +66,7 @@ export default function SubjectPage() {
   const [tab, setTab] = useState(SUBJECT_TABS[0].id)
   const subject = useQuery({ queryKey: ['subject', subjectId], queryFn: () => api.subject(subjectId) })
 
+  const exportWord = useMutation({ mutationFn: () => downloadFile(`/subjects/${subjectId}/export.docx`, 'cours.docx') })
   const remove = useMutation({
     mutationFn: () => api.deleteSubject(subjectId),
     onSuccess: () => {
@@ -85,16 +86,22 @@ export default function SubjectPage() {
         title={subject.data.name}
         subtitle={subject.data.teacher ?? undefined}
         actions={
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (confirm(`Supprimer « ${subject.data.name} » et toutes ses séances ?`)) remove.mutate()
-            }}
-          >
-            Supprimer
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => exportWord.mutate()} disabled={exportWord.isPending} title="Toutes les séances rédigées, dans un seul document Word">
+              {exportWord.isPending ? 'Export…' : 'Cours complet (Word)'}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                if (confirm(`Supprimer « ${subject.data.name} » et toutes ses séances ?`)) remove.mutate()
+              }}
+            >
+              Supprimer
+            </Button>
+          </>
         }
       />
+      {exportWord.error && <div className="mb-4"><ErrorBox error={exportWord.error} /></div>}
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200">
         {SUBJECT_TABS.map((t) => (
           <button

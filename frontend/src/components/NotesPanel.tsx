@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { api } from '../lib/api'
+import { api, downloadFile } from '../lib/api'
 import type { Lecture, NoteLevel } from '../lib/types'
 import { ExplainDialog } from './Explain'
 import NotesView, { type SourceHandlers } from './NotesView'
@@ -34,6 +34,7 @@ export default function NotesPanel({ lecture, sources, actions }: { lecture: Lec
     queryFn: () => api.notes(lecture.id, level),
     enabled: available,
   })
+  const exportWord = useMutation({ mutationFn: () => downloadFile(`/lectures/${lecture.id}/export.docx?level=${level}`, 'notes.docx') })
   const generate = useMutation({
     mutationFn: () => api.generateNotes(lecture.id, level),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['processing', lecture.id] }),
@@ -56,15 +57,24 @@ export default function NotesPanel({ lecture, sources, actions }: { lecture: Lec
         </div>
         <div className="flex gap-2">
           {available && (
-            <Button variant="ghost" onClick={() => generate.mutate()} disabled={generate.isPending}>
-              Réécrire
-            </Button>
+            <>
+              <Button variant="ghost" onClick={() => generate.mutate()} disabled={generate.isPending}>
+                Réécrire
+              </Button>
+              <Button variant="secondary" onClick={() => exportWord.mutate()} disabled={exportWord.isPending}>
+                Word
+              </Button>
+              <Button variant="secondary" onClick={() => window.print()} title="Choisis « Enregistrer en PDF » dans la fenêtre d'impression">
+                PDF
+              </Button>
+            </>
           )}
           {actions}
         </div>
       </div>
 
       {generate.error && <ErrorBox error={generate.error} />}
+      {exportWord.error && <ErrorBox error={exportWord.error} />}
       {levels.isLoading || (available && notes.isLoading) ? <Spinner /> : null}
 
       {!levels.isLoading && !available && (
