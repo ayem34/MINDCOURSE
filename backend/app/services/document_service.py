@@ -8,7 +8,7 @@ from app.core.errors import NotFoundError, ValidationFailed
 from app.models.document import Document, DocumentPage, DocumentStatus
 from app.models.subject import Subject
 from app.schemas.document import DocumentResponse
-from app.services import document_text
+from app.services import document_text, indexing_service
 from app.services.lecture_service import get_owned_or_404 as get_lecture_or_404
 from app.services.subject_service import get_owned_or_404 as get_subject_or_404
 
@@ -61,6 +61,8 @@ def upload(
     db.add(document)
     db.commit()
     db.refresh(document)
+    if document.status == DocumentStatus.READY:
+        indexing_service.try_index_document(db, document)
     return document
 
 

@@ -116,3 +116,39 @@ export type ProcessingJob = {
   created_at: string
   finished_at: string | null
 }
+
+export type AnswerCase = 'covered' | 'partial' | 'planned' | 'not_in_course'
+
+export type Citation = {
+  ref: string
+  source_type: 'transcript' | 'photo' | 'document'
+  lecture_id: number | null
+  lecture_number: number | null
+  lecture_title: string | null
+  start_ms: number | null
+  document_id: number | null
+  document_name: string | null
+  page: number | null
+  photo_id: number | null
+  excerpt: string
+}
+
+export type AskResponse = {
+  case: AnswerCase
+  answer: string
+  complement: string
+  planned_chapter: string | null
+  citations: Citation[]
+}
+
+export type ExplainMode = 'simpler' | 'example' | 'step_by_step'
+
+export type Explanation = {
+  id: number
+  marker_id: number | null
+  mode: ExplainMode | 'confused'
+  excerpt: string
+  content: string
+  created_at: string
+  citations: Citation[]
+}

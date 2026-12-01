@@ -3,6 +3,7 @@ import { Navigate, Outlet, RouterProvider, createBrowserRouter } from 'react-rou
 import Layout from './components/Layout'
 import { Spinner } from './components/ui'
 import { useAuth } from './lib/auth'
+import AssistantPage from './pages/AssistantPage'
 import AuthPage from './pages/AuthPage'
 import LecturePage from './pages/LecturePage'
 import RecordPage from './pages/RecordPage'
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/matieres" replace /> },
           { path: '/matieres', element: <SubjectsPage /> },
+          { path: '/assistant', element: <AssistantPage /> },
           { path: '/matieres/:subjectId', element: <SubjectPage /> },
           { path: '/seances/:lectureId', element: <LecturePage /> },
           { path: '/seances/:lectureId/enregistrer', element: <RecordPage /> },

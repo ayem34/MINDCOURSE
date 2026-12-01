@@ -55,6 +55,14 @@ def client() -> TestClient:
     return TestClient(app)
 
 
+@pytest.fixture
+def db_session():
+    from app.db.session import SessionLocal
+
+    with SessionLocal() as session:
+        yield session
+
+
 def register(client: TestClient, email: str = "awa@test.ci") -> dict[str, str]:
     response = client.post(
         "/api/v1/auth/register",

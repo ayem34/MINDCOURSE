@@ -9,6 +9,8 @@ import remarkMath from 'remark-math'
 import { linkSources } from '../lib/sources'
 
 export type SourceHandlers = {
+  onCitation?: (ref: string) => void
+  citationLabel?: (ref: string) => string | undefined
   onTime?: (ms: number) => void
   onPhoto?: (index: number) => void
   onDocument?: (documentId: number, page: number) => void
@@ -36,6 +38,9 @@ export default function NotesView({ content, sources = {} }: { content: string; 
           {label}
         </button>
       )
+      if (href.startsWith('#src=')) {
+        return chip(() => sources.onCitation?.(href.slice(5)), children, 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200')
+      }
       if (href.startsWith('#t=')) {
         const ms = Number(href.slice(3))
         return chip(() => sources.onTime?.(ms), children, 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200')
@@ -59,7 +64,7 @@ export default function NotesView({ content, sources = {} }: { content: string; 
   return (
     <div className="notes-content">
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={components}>
-        {linkSources(content)}
+        {linkSources(content, sources.citationLabel)}
       </ReactMarkdown>
     </div>
   )

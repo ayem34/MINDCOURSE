@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import CapturePanel from '../components/CapturePanel'
 import DocumentsPanel from '../components/DocumentsPanel'
+import { ExplanationsPanel } from '../components/Explain'
 import LecturePlayer, { type PlayerHandle } from '../components/LecturePlayer'
 import NotesPanel from '../components/NotesPanel'
 import type { SourceHandlers } from '../components/NotesView'
@@ -80,6 +81,7 @@ type LectureTab = { id: string; label: string; render: (context: LectureTabConte
 
 const LECTURE_TABS: LectureTab[] = [
   { id: 'notes', label: 'Notes', render: ({ lecture, sources }) => <NotesPanel lecture={lecture} sources={sources} /> },
+  { id: 'explications', label: 'Explications', render: ({ lecture }) => <ExplanationsPanel lectureId={lecture.id} /> },
   { id: 'transcription', label: 'Transcription', render: ({ lecture, sources }) => <TranscriptView lectureId={lecture.id} onTime={(ms) => sources.onTime?.(ms)} /> },
   { id: 'capture', label: 'Enregistrement', render: ({ lecture, player }) => <CapturePanel lecture={lecture} player={player} /> },
   { id: 'documents', label: 'Documents', render: ({ lecture, subject }) => <DocumentsPanel subjectId={subject.id} lectureId={lecture.id} /> },
@@ -93,6 +95,7 @@ export default function LecturePage() {
   const player = useRef<PlayerHandle>(null)
   const [openSource, setOpenSource] = useState<OpenSource | null>(null)
   const [tab, setTab] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const lecture = useQuery({ queryKey: ['lecture', lectureId], queryFn: () => api.lecture(lectureId) })
   const recording = useQuery({ queryKey: ['recording', lectureId], queryFn: () => api.recording(lectureId) })
   const subjectId = lecture.data?.subject_id
@@ -101,6 +104,15 @@ export default function LecturePage() {
     queryFn: () => api.subject(subjectId!),
     enabled: subjectId !== undefined,
   })
+
+  // Lien vers un passage cité (?t=ms) : on lance l'audio à ce moment, une seule fois.
+  const startAt = searchParams.get('t')
+  useEffect(() => {
+    if (startAt === null || !recording.data?.chunk_count) return
+    const timer = window.setTimeout(() => player.current?.playAt(Math.max(0, Number(startAt) - 3000)), 300)
+    setSearchParams({}, { replace: true })
+    return () => window.clearTimeout(timer)
+  }, [startAt, recording.data?.chunk_count, setSearchParams])
 
   const remove = useMutation({
     mutationFn: () => api.deleteLecture(lectureId),

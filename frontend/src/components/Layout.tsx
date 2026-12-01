@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 
 const NAV = [
   { to: '/matieres', label: 'Matières' },
+  { to: '/assistant', label: 'Assistant' },
 ]
 
 export default function Layout() {

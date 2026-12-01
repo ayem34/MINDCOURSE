@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import AssistantChat from '../components/AssistantChat'
 import DocumentsPanel from '../components/DocumentsPanel'
 import PlanEditor from '../components/PlanEditor'
 import { Badge, Button, EmptyState, ErrorBox, PageHeader, Spinner } from '../components/ui'
@@ -53,6 +54,7 @@ function LecturesTab({ subject }: { subject: Subject }) {
 
 const SUBJECT_TABS: Tab[] = [
   { id: 'seances', label: 'Séances', render: (s) => <LecturesTab subject={s} /> },
+  { id: 'assistant', label: 'Assistant', render: (s) => <AssistantChat key={s.id} subject={s} /> },
   { id: 'documents', label: 'Documents', render: (s) => <DocumentsPanel subjectId={s.id} /> },
   { id: 'plan', label: 'Plan du cours', render: (s) => <PlanEditor key={s.chapters.map((c) => c.id).join()} subjectId={s.id} chapters={s.chapters} /> },
 ]

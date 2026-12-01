@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import api_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
-from app.services import processing_service
+from app.services import pipeline, processing_service  # noqa: F401  (pipeline enregistre ses étapes)
 
 
 @asynccontextmanager

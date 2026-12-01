@@ -11,7 +11,7 @@ from app.models.document import Document, DocumentPage, DocumentStatus
 from app.models.lecture import Lecture
 from app.models.notes import TranscriptSegment
 from app.models.subject import Subject
-from app.services import glossary_hooks
+from app.services import glossary_hooks, indexing_service
 
 AUDIO_FILE_EXTENSIONS = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3", "audio/wav": "wav"}
 
@@ -88,3 +88,4 @@ def read_document_image(db: Session, document: Document) -> None:
     document.pages = [DocumentPage(number=1, text=text)]
     document.status = DocumentStatus.READY
     db.commit()
+    indexing_service.try_index_document(db, document)

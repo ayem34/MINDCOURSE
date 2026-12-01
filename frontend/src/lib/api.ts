@@ -3,9 +3,12 @@
 // une fois avec le jeton de rafraîchissement, puis on rejoue la requête.
 
 import type {
+  AskResponse,
   Chapter,
   CourseDocument,
   DocumentPage,
+  ExplainMode,
+  Explanation,
   HealthResponse,
   Lecture,
   LectureNote,
@@ -191,4 +194,11 @@ export const api = {
   notes: (lectureId: number, level: NoteLevel) => request<LectureNote>(`/lectures/${lectureId}/notes?level=${level}`),
   generateNotes: (lectureId: number, level: NoteLevel) =>
     request<ProcessingJob>(`/lectures/${lectureId}/notes`, { method: 'POST', body: { level } }),
+
+  ask: (subjectId: number, data: { question: string; lecture_id?: number | null; history: { role: 'user' | 'assistant'; content: string }[] }) =>
+    request<AskResponse>(`/subjects/${subjectId}/ask`, { method: 'POST', body: data }),
+  explain: (lectureId: number, excerpt: string, mode: ExplainMode) =>
+    request<Explanation>(`/lectures/${lectureId}/explain`, { method: 'POST', body: { excerpt, mode } }),
+  explanations: (lectureId: number) => request<Explanation[]>(`/lectures/${lectureId}/explanations`),
+  deleteExplanation: (id: number) => request<void>(`/explanations/${id}`, { method: 'DELETE' }),
 }

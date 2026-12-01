@@ -2,6 +2,7 @@
 
 from app.models.capture import AudioChunk, LecturePhoto, Marker, MarkerKind
 from app.models.document import Document, DocumentPage, DocumentStatus
+from app.models.knowledge import Explanation, KnowledgeChunk, SourceType
 from app.models.lecture import Lecture, LectureStatus
 from app.models.notes import JobStatus, LectureNote, NoteLevel, ProcessingJob, TranscriptSegment
 from app.models.subject import Chapter, Subject
@@ -13,7 +14,9 @@ __all__ = [
     "Document",
     "DocumentPage",
     "DocumentStatus",
+    "Explanation",
     "JobStatus",
+    "KnowledgeChunk",
     "Lecture",
     "LectureNote",
     "LecturePhoto",
@@ -23,6 +26,7 @@ __all__ = [
     "NoteLevel",
     "ProcessingJob",
     "RefreshToken",
+    "SourceType",
     "Subject",
     "TranscriptSegment",
     "User",
