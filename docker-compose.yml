@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: mindcourse
       POSTGRES_DB: mindcourse
     ports:
-      - "5432:5432"
+      # Port 5433 sur le PC : le 5432 est souvent déjà pris par un PostgreSQL installé sur Windows.
+      - "5433:5432"
     volumes:
       - mindcourse_db:/var/lib/postgresql/data
     healthcheck:

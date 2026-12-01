@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     app_name: str = "MindCourse"
     app_env: Literal["development", "test", "production"] = "development"
 
-    database_url: str = "postgresql+psycopg://mindcourse:mindcourse@localhost:5432/mindcourse"
+    database_url: str = "postgresql+psycopg://mindcourse:mindcourse@localhost:5433/mindcourse"
 
     # Écrit dans .env sous la forme : CORS_ORIGINS=http://a,http://b
     cors_origins: str = "http://localhost:5173"

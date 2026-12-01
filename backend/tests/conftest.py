@@ -8,7 +8,7 @@ import os
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://mindcourse:mindcourse@localhost:5432/mindcourse_test",
+    "postgresql+psycopg://mindcourse:mindcourse@localhost:5433/mindcourse_test",
 )
 # Doit être défini AVANT d'importer l'application (la connexion se crée à l'import).
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
