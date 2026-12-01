@@ -7,7 +7,7 @@ import { formatDuration } from '../lib/format'
 import { pendingFor, subscribe } from '../lib/offlineQueue'
 import type { Lecture } from '../lib/types'
 import AuthImage from './AuthImage'
-import LecturePlayer, { type PlayerHandle } from './LecturePlayer'
+import type { PlayerHandle } from './LecturePlayer'
 import { Button, Card, ErrorBox } from './ui'
 
 function usePending(lectureId: number) {
@@ -87,8 +87,6 @@ export default function CapturePanel({ lecture, player }: { lecture: Lecture; pl
         </div>
       </div>
       {importAudio.error && <ErrorBox error={importAudio.error} />}
-
-      {recording.data && <LecturePlayer ref={player} chunks={recording.data.chunks} />}
 
       {!!markers.data?.length && (
         <div>

@@ -97,3 +97,22 @@ export type CourseDocument = {
 }
 
 export type DocumentPage = { number: number; text: string }
+
+export type NoteLevel = 'faithful' | 'handout' | 'simple'
+
+export type LectureNote = { level: NoteLevel; content: string; created_at: string }
+
+export type TranscriptSegment = { id: number; start_ms: number; end_ms: number; text: string }
+
+export type JobStatus = 'queued' | 'running' | 'done' | 'failed'
+
+export type ProcessingJob = {
+  id: number
+  kind: string
+  status: JobStatus
+  step: string
+  progress: number
+  error: string | null
+  created_at: string
+  finished_at: string | null
+}

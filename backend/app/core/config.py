@@ -41,10 +41,26 @@ class Settings(BaseSettings):
     max_audio_import_mb: int = 400
 
     # --- Fournisseurs IA ---
-    transcription_provider: Literal["local", "groq", "openai"] = "local"
-    llm_provider: Literal["local", "groq", "openai"] = "local"
+    # "fake" : réponses de démonstration, sans clé ni réseau (développement, tests).
+    # "groq" / "openai" : API en ligne. "ollama" / "local" : modèles sur ta machine.
+    transcription_provider: Literal["fake", "groq", "openai", "local"] = "fake"
+    llm_provider: Literal["fake", "groq", "openai", "ollama"] = "fake"
+    embedding_provider: Literal["fake", "openai", "ollama"] = "fake"
+
     groq_api_key: str = ""
     openai_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    openai_base_url: str = "https://api.openai.com/v1"
+    ollama_base_url: str = "http://localhost:11434/v1"
+    # Serveur de transcription local compatible OpenAI (ex. faster-whisper-server).
+    local_transcription_url: str = "http://localhost:8001/v1"
+
+    # Modèles : vides = valeur par défaut du fournisseur (voir app/ai/factory.py).
+    transcription_model: str = ""
+    llm_model: str = ""
+    vision_model: str = ""
+    embedding_model: str = ""
+    transcription_language: str = "fr"
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import CapturePanel from '../components/CapturePanel'
 import DocumentsPanel from '../components/DocumentsPanel'
-import type { PlayerHandle } from '../components/LecturePlayer'
+import LecturePlayer, { type PlayerHandle } from '../components/LecturePlayer'
+import NotesPanel from '../components/NotesPanel'
+import type { SourceHandlers } from '../components/NotesView'
+import ProcessingBanner from '../components/ProcessingBanner'
+import SourceViewer, { type OpenSource } from '../components/SourceViewer'
+import TranscriptView from '../components/TranscriptView'
 import { Badge, Button, Card, ErrorBox, Field, Input, Spinner, Textarea } from '../components/ui'
 import { api } from '../lib/api'
 import { LECTURE_STATUS } from '../lib/format'
@@ -64,12 +69,32 @@ function LectureDetails({ lecture, subject }: { lecture: Lecture; subject: Subje
   )
 }
 
+type LectureTabContext = {
+  lecture: Lecture
+  subject: Subject
+  player: RefObject<PlayerHandle | null>
+  sources: SourceHandlers
+}
+
+type LectureTab = { id: string; label: string; render: (context: LectureTabContext) => ReactNode }
+
+const LECTURE_TABS: LectureTab[] = [
+  { id: 'notes', label: 'Notes', render: ({ lecture, sources }) => <NotesPanel lecture={lecture} sources={sources} /> },
+  { id: 'transcription', label: 'Transcription', render: ({ lecture, sources }) => <TranscriptView lectureId={lecture.id} onTime={(ms) => sources.onTime?.(ms)} /> },
+  { id: 'capture', label: 'Enregistrement', render: ({ lecture, player }) => <CapturePanel lecture={lecture} player={player} /> },
+  { id: 'documents', label: 'Documents', render: ({ lecture, subject }) => <DocumentsPanel subjectId={subject.id} lectureId={lecture.id} /> },
+  { id: 'infos', label: 'Infos', render: ({ lecture, subject }) => <LectureDetails key={lecture.id} lecture={lecture} subject={subject} /> },
+]
+
 export default function LecturePage() {
   const lectureId = Number(useParams().lectureId)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const player = useRef<PlayerHandle>(null)
+  const [openSource, setOpenSource] = useState<OpenSource | null>(null)
+  const [tab, setTab] = useState<string | null>(null)
   const lecture = useQuery({ queryKey: ['lecture', lectureId], queryFn: () => api.lecture(lectureId) })
+  const recording = useQuery({ queryKey: ['recording', lectureId], queryFn: () => api.recording(lectureId) })
   const subjectId = lecture.data?.subject_id
   const subject = useQuery({
     queryKey: ['subject', subjectId],
@@ -88,11 +113,21 @@ export default function LecturePage() {
   if (lecture.isLoading || subject.isLoading) return <Spinner />
   if (lecture.error) return <ErrorBox error={lecture.error} />
   if (!lecture.data || !subject.data) return null
+
   const status = LECTURE_STATUS[lecture.data.status]
+  const hasAudio = (recording.data?.chunk_count ?? 0) > 0
+  // Sans audio, on ouvre directement l'onglet d'enregistrement.
+  const currentId = tab ?? (hasAudio || lecture.data.status === 'ready' ? 'notes' : 'capture')
+  const current = LECTURE_TABS.find((t) => t.id === currentId) ?? LECTURE_TABS[0]
+  const sources: SourceHandlers = {
+    onTime: (ms) => player.current?.playAt(ms),
+    onPhoto: (index) => setOpenSource({ kind: 'photo', index }),
+    onDocument: (documentId, page) => setOpenSource({ kind: 'doc', documentId, page }),
+  }
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-5">
+      <div className="no-print">
         <Link to={`/matieres/${subject.data.id}`} className="text-sm text-indigo-700 hover:underline">
           ← {subject.data.name}
         </Link>
@@ -101,29 +136,41 @@ export default function LecturePage() {
           <Badge tone={status.tone}>{status.label}</Badge>
         </div>
       </div>
+      <h1 className="hidden text-2xl font-semibold print:block">
+        {subject.data.name} — {lecture.data.title}
+      </h1>
 
-      <CapturePanel lecture={lecture.data} player={player} />
+      <div className="no-print space-y-3">
+        <ProcessingBanner lecture={lecture.data} />
+        {recording.data && <LecturePlayer ref={player} chunks={recording.data.chunks} />}
+      </div>
 
-      <section className="space-y-2">
-        <h2 className="font-semibold text-slate-900">Documents de la séance</h2>
-        <DocumentsPanel subjectId={subject.data.id} lectureId={lecture.data.id} />
-      </section>
+      <div className="no-print flex gap-1 overflow-x-auto border-b border-slate-200">
+        {LECTURE_TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm ${t.id === current.id ? 'border-indigo-700 font-medium text-indigo-800' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      <details className="rounded-xl border border-slate-200 bg-white">
-        <summary className="cursor-pointer px-4 py-3 font-semibold text-slate-900">Infos de la séance et notes personnelles</summary>
-        <div className="border-t border-slate-100 p-1">
-          <LectureDetails key={lecture.data.id} lecture={lecture.data} subject={subject.data} />
-        </div>
-      </details>
+      {current.render({ lecture: lecture.data, subject: subject.data, player, sources })}
 
-      <Button
-        variant="ghost"
-        onClick={() => {
-          if (confirm('Supprimer cette séance et tout son contenu ?')) remove.mutate()
-        }}
-      >
-        Supprimer la séance
-      </Button>
+      {current.id === 'infos' && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            if (confirm('Supprimer cette séance et tout son contenu ?')) remove.mutate()
+          }}
+        >
+          Supprimer la séance
+        </Button>
+      )}
+
+      {openSource && <SourceViewer lectureId={lecture.data.id} source={openSource} onClose={() => setOpenSource(null)} />}
     </div>
   )
 }

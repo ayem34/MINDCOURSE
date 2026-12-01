@@ -108,6 +108,12 @@ def get_chunk_file(db: Session, chunk_id: int, user_id: int) -> AudioChunk:
     return chunk
 
 
+def get_lecture(db: Session, lecture_id: int, user_id: int) -> Lecture:
+    lecture = get_lecture_or_404(db, lecture_id, user_id)
+    db.refresh(lecture)
+    return lecture
+
+
 def finish_recording(db: Session, lecture_id: int, user_id: int) -> Lecture:
     lecture = get_lecture_or_404(db, lecture_id, user_id)
     if not capture_repository.chunks_for_lecture(db, lecture_id):

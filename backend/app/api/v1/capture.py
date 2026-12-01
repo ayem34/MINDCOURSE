@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, File, Form, Response, UploadFile, status
 from fastapi.responses import FileResponse
 
 from app.api.deps import CurrentUser, DbSession
@@ -17,6 +17,7 @@ from app.schemas.capture import (
     RecordingSummary,
 )
 from app.schemas.lecture import LectureResponse
+from app.api.v1.processing import start as start_processing
 from app.services import capture_service
 
 router = APIRouter(tags=["capture"])
@@ -56,10 +57,17 @@ def upload_chunk(
 
 @router.post("/lectures/{lecture_id}/audio-import", response_model=RecordingSummary)
 def import_audio(
-    lecture_id: int, db: DbSession, user: CurrentUser, file: Annotated[UploadFile, File()]
+    lecture_id: int,
+    db: DbSession,
+    user: CurrentUser,
+    background: BackgroundTasks,
+    file: Annotated[UploadFile, File()],
 ):
+    """Importe un audio puis lance la transcription et la rédaction des notes."""
     data = read_limited(file, get_settings().max_audio_import_mb)
-    return capture_service.import_audio(db, lecture_id, user.id, data, extension_of(file.filename))
+    summary = capture_service.import_audio(db, lecture_id, user.id, data, extension_of(file.filename))
+    start_processing(db, lecture_id, user.id, background)
+    return summary
 
 
 @router.get("/chunks/{chunk_id}/audio")
@@ -69,8 +77,11 @@ def chunk_audio(chunk_id: int, db: DbSession, user: CurrentUser):
 
 
 @router.post("/lectures/{lecture_id}/finish", response_model=LectureResponse)
-def finish_recording(lecture_id: int, db: DbSession, user: CurrentUser):
-    return capture_service.finish_recording(db, lecture_id, user.id)
+def finish_recording(lecture_id: int, db: DbSession, user: CurrentUser, background: BackgroundTasks):
+    """Fin du cours : lance automatiquement la transcription et la rédaction des notes."""
+    capture_service.finish_recording(db, lecture_id, user.id)
+    start_processing(db, lecture_id, user.id, background)
+    return capture_service.get_lecture(db, lecture_id, user.id)
 
 
 @router.get("/lectures/{lecture_id}/markers", response_model=list[MarkerResponse])

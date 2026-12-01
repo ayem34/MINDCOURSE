@@ -8,11 +8,15 @@ import type {
   DocumentPage,
   HealthResponse,
   Lecture,
+  LectureNote,
   Marker,
+  NoteLevel,
+  ProcessingJob,
   Photo,
   RecordingSummary,
   Subject,
   TokenPair,
+  TranscriptSegment,
   User,
 } from './types'
 
@@ -179,4 +183,12 @@ export const api = {
   documentPages: (id: number) => request<DocumentPage[]>(`/documents/${id}/pages`),
   documentFile: (id: number) => requestBlob(`/documents/${id}/file`),
   deleteDocument: (id: number) => request<void>(`/documents/${id}`, { method: 'DELETE' }),
+
+  processLecture: (lectureId: number) => request<ProcessingJob>(`/lectures/${lectureId}/process`, { method: 'POST' }),
+  processing: (lectureId: number) => request<ProcessingJob | null>(`/lectures/${lectureId}/processing`),
+  transcript: (lectureId: number) => request<TranscriptSegment[]>(`/lectures/${lectureId}/transcript`),
+  noteLevels: (lectureId: number) => request<NoteLevel[]>(`/lectures/${lectureId}/notes/levels`),
+  notes: (lectureId: number, level: NoteLevel) => request<LectureNote>(`/lectures/${lectureId}/notes?level=${level}`),
+  generateNotes: (lectureId: number, level: NoteLevel) =>
+    request<ProcessingJob>(`/lectures/${lectureId}/notes`, { method: 'POST', body: { level } }),
 }
