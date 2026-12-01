@@ -1,7 +1,7 @@
 import enum
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Date, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin
@@ -36,3 +36,4 @@ class Lecture(TimestampMixin, Base):
         default=LectureStatus.DRAFT,
     )
     personal_notes: Mapped[str] = mapped_column(Text, default="")
+    recording_finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

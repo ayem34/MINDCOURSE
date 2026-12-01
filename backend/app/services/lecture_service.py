@@ -2,6 +2,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
+from app.core import storage
 from app.core.errors import NotFoundError, ValidationFailed
 from app.models.lecture import Lecture
 from app.repositories import lecture_repository, subject_repository
@@ -63,3 +64,4 @@ def update_lecture(db: Session, lecture_id: int, user_id: int, data: LectureUpda
 def delete_lecture(db: Session, lecture_id: int, user_id: int) -> None:
     db.delete(get_owned_or_404(db, lecture_id, user_id))
     db.commit()
+    storage.delete_folder(storage.lecture_folder(lecture_id))

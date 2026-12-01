@@ -1,8 +1,9 @@
 from sqlalchemy.orm import Session
 
+from app.core import storage
 from app.core.errors import NotFoundError, ValidationFailed
 from app.models.subject import Chapter, Subject
-from app.repositories import subject_repository
+from app.repositories import lecture_repository, subject_repository
 from app.schemas.subject import (
     ChapterInput,
     ChapterResponse,
@@ -61,8 +62,14 @@ def update_subject(
 
 
 def delete_subject(db: Session, subject_id: int, user_id: int) -> None:
-    db.delete(get_owned_or_404(db, subject_id, user_id))
+    subject = get_owned_or_404(db, subject_id, user_id)
+    lecture_ids = [lecture.id for lecture in lecture_repository.list_for_subject(db, subject_id)]
+    db.delete(subject)
     db.commit()
+    # Les fichiers sont supprimés après la base : en cas d'erreur, rien n'est perdu à moitié.
+    storage.delete_folder(storage.subject_folder(subject_id))
+    for lecture_id in lecture_ids:
+        storage.delete_folder(storage.lecture_folder(lecture_id))
 
 
 def replace_plan(

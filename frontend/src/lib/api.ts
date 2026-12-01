@@ -2,7 +2,19 @@
 // Gère les jetons : si le jeton d'accès a expiré (401), on le renouvelle
 // une fois avec le jeton de rafraîchissement, puis on rejoue la requête.
 
-import type { Chapter, HealthResponse, Lecture, Subject, TokenPair, User } from './types'
+import type {
+  Chapter,
+  CourseDocument,
+  DocumentPage,
+  HealthResponse,
+  Lecture,
+  Marker,
+  Photo,
+  RecordingSummary,
+  Subject,
+  TokenPair,
+  User,
+} from './types'
 
 const ACCESS_KEY = 'mindcourse.access'
 const REFRESH_KEY = 'mindcourse.refresh'
@@ -139,4 +151,32 @@ export const api = {
     data: Partial<Pick<Lecture, 'title' | 'held_on' | 'chapter_id' | 'personal_notes'>>,
   ) => request<Lecture>(`/lectures/${id}`, { method: 'PATCH', body: data }),
   deleteLecture: (id: number) => request<void>(`/lectures/${id}`, { method: 'DELETE' }),
+
+  recording: (lectureId: number) => request<RecordingSummary>(`/lectures/${lectureId}/recording`),
+  importAudio: (lectureId: number, file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<RecordingSummary>(`/lectures/${lectureId}/audio-import`, { method: 'POST', form })
+  },
+  finishRecording: (lectureId: number) => request<Lecture>(`/lectures/${lectureId}/finish`, { method: 'POST' }),
+  chunkAudio: (chunkId: number) => requestBlob(`/chunks/${chunkId}/audio`),
+
+  markers: (lectureId: number) => request<Marker[]>(`/lectures/${lectureId}/markers`),
+  deleteMarker: (id: number) => request<void>(`/markers/${id}`, { method: 'DELETE' }),
+
+  photos: (lectureId: number) => request<Photo[]>(`/lectures/${lectureId}/photos`),
+  photoFile: (id: number) => requestBlob(`/photos/${id}/file`),
+  deletePhoto: (id: number) => request<void>(`/photos/${id}`, { method: 'DELETE' }),
+
+  subjectDocuments: (subjectId: number) => request<CourseDocument[]>(`/subjects/${subjectId}/documents`),
+  lectureDocuments: (lectureId: number) => request<CourseDocument[]>(`/lectures/${lectureId}/documents`),
+  uploadDocument: (subjectId: number, file: File, lectureId?: number) => {
+    const form = new FormData()
+    form.append('file', file)
+    if (lectureId !== undefined) form.append('lecture_id', String(lectureId))
+    return request<CourseDocument>(`/subjects/${subjectId}/documents`, { method: 'POST', form })
+  },
+  documentPages: (id: number) => request<DocumentPage[]>(`/documents/${id}/pages`),
+  documentFile: (id: number) => requestBlob(`/documents/${id}/file`),
+  deleteDocument: (id: number) => request<void>(`/documents/${id}`, { method: 'DELETE' }),
 }

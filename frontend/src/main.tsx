@@ -4,11 +4,14 @@ import { createRoot } from 'react-dom/client'
 
 import App from './App.tsx'
 import { AuthProvider } from './lib/auth'
+import { startBackgroundSync } from './lib/offlineQueue'
 import './index.css'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
 })
+
+startBackgroundSync()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -48,3 +48,52 @@ export type Lecture = {
   personal_notes: string
   created_at: string
 }
+
+export type AudioChunk = {
+  id: number
+  sequence: number
+  started_at_ms: number
+  duration_ms: number
+  size_bytes: number
+}
+
+export type RecordingSummary = {
+  chunk_count: number
+  total_duration_ms: number
+  next_sequence: number
+  chunks: AudioChunk[]
+}
+
+export type MarkerKind = 'important' | 'confused'
+
+export type Marker = {
+  id: number
+  kind: MarkerKind
+  offset_ms: number
+  note: string
+  created_at: string
+}
+
+export type Photo = {
+  id: number
+  offset_ms: number | null
+  extracted_text: string | null
+  created_at: string
+}
+
+export type DocumentStatus = 'pending' | 'ready' | 'failed'
+
+export type CourseDocument = {
+  id: number
+  subject_id: number
+  lecture_id: number | null
+  filename: string
+  kind: 'pdf' | 'docx' | 'pptx' | 'txt' | 'image'
+  size_bytes: number
+  status: DocumentStatus
+  error: string | null
+  page_count: number
+  created_at: string
+}
+
+export type DocumentPage = { number: number; text: string }

@@ -5,6 +5,7 @@ import { Spinner } from './components/ui'
 import { useAuth } from './lib/auth'
 import AuthPage from './pages/AuthPage'
 import LecturePage from './pages/LecturePage'
+import RecordPage from './pages/RecordPage'
 import SubjectPage from './pages/SubjectPage'
 import SubjectsPage from './pages/SubjectsPage'
 
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
           { path: '/matieres', element: <SubjectsPage /> },
           { path: '/matieres/:subjectId', element: <SubjectPage /> },
           { path: '/seances/:lectureId', element: <LecturePage /> },
+          { path: '/seances/:lectureId/enregistrer', element: <RecordPage /> },
           { path: '*', element: <Navigate to="/" replace /> },
         ],
       },

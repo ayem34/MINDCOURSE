@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     access_token_minutes: int = 30
     refresh_token_days: int = 30
 
+    # --- Fichiers (audio, photos, documents) ---
+    storage_dir: str = "storage"
+    max_chunk_mb: int = 10
+    max_photo_mb: int = 15
+    max_document_mb: int = 40
+    max_audio_import_mb: int = 400
+
     # --- Fournisseurs IA ---
     transcription_provider: Literal["local", "groq", "openai"] = "local"
     llm_provider: Literal["local", "groq", "openai"] = "local"

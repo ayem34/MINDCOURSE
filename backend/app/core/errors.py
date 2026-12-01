@@ -31,6 +31,10 @@ class ValidationFailed(AppError):
     status_code = 422
 
 
+class PayloadTooLarge(AppError):
+    status_code = 413
+
+
 class ServiceUnavailable(AppError):
     status_code = 503
 

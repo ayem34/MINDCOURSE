@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import CapturePanel from '../components/CapturePanel'
+import DocumentsPanel from '../components/DocumentsPanel'
+import type { PlayerHandle } from '../components/LecturePlayer'
 import { Badge, Button, Card, ErrorBox, Field, Input, Spinner, Textarea } from '../components/ui'
 import { api } from '../lib/api'
 import { LECTURE_STATUS } from '../lib/format'
@@ -65,6 +68,7 @@ export default function LecturePage() {
   const lectureId = Number(useParams().lectureId)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const player = useRef<PlayerHandle>(null)
   const lecture = useQuery({ queryKey: ['lecture', lectureId], queryFn: () => api.lecture(lectureId) })
   const subjectId = lecture.data?.subject_id
   const subject = useQuery({
@@ -98,7 +102,19 @@ export default function LecturePage() {
         </div>
       </div>
 
-      <LectureDetails key={lecture.data.id} lecture={lecture.data} subject={subject.data} />
+      <CapturePanel lecture={lecture.data} player={player} />
+
+      <section className="space-y-2">
+        <h2 className="font-semibold text-slate-900">Documents de la séance</h2>
+        <DocumentsPanel subjectId={subject.data.id} lectureId={lecture.data.id} />
+      </section>
+
+      <details className="rounded-xl border border-slate-200 bg-white">
+        <summary className="cursor-pointer px-4 py-3 font-semibold text-slate-900">Infos de la séance et notes personnelles</summary>
+        <div className="border-t border-slate-100 p-1">
+          <LectureDetails key={lecture.data.id} lecture={lecture.data} subject={subject.data} />
+        </div>
+      </details>
 
       <Button
         variant="ghost"

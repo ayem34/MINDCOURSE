@@ -13,6 +13,9 @@ TEST_DATABASE_URL = os.environ.get(
 # Doit être défini AVANT d'importer l'application (la connexion se crée à l'import).
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["APP_ENV"] = "test"
+import tempfile  # noqa: E402
+
+os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="mindcourse-tests-")
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
