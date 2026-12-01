@@ -1,0 +1,41 @@
+# --- Secrets : ne JAMAIS les envoyer sur GitHub ---
+.env
+.env.*
+!.env.example
+
+# --- Python (backend) ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# --- Node / React (frontend) ---
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# --- Fichiers des utilisateurs (audio, photos, documents) ---
+storage/
+uploads/
+*.wav
+*.webm
+*.ogg
+*.mp3
+
+# --- Systeme et editeurs ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
