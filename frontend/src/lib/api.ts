@@ -9,6 +9,7 @@ import type {
   DocumentPage,
   ExplainMode,
   Explanation,
+  GlossaryTerm,
   HealthResponse,
   Lecture,
   LectureNote,
@@ -18,6 +19,7 @@ import type {
   Photo,
   RecordingSummary,
   Slot,
+  SlotProposal,
   Subject,
   Task,
   TaskInput,
@@ -238,4 +240,22 @@ export const api = {
   timetable: () => request<Slot[]>('/timetable'),
   createSlot: (data: Omit<Slot, 'id'>) => request<Slot>('/timetable', { method: 'POST', body: data }),
   deleteSlot: (id: number) => request<void>(`/timetable/${id}`, { method: 'DELETE' }),
+  extractTimetable: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<SlotProposal[]>('/timetable/extract', { method: 'POST', form })
+  },
+
+  glossary: (subjectId: number) => request<GlossaryTerm[]>(`/subjects/${subjectId}/glossary`),
+  addTerm: (subjectId: number, term: string, definition: string) =>
+    request<GlossaryTerm>(`/subjects/${subjectId}/glossary`, { method: 'POST', body: { term, definition } }),
+  updateTerm: (id: number, data: { term?: string; definition?: string }) =>
+    request<GlossaryTerm>(`/glossary/${id}`, { method: 'PATCH', body: data }),
+  deleteTerm: (id: number) => request<void>(`/glossary/${id}`, { method: 'DELETE' }),
+  extractPlan: (subjectId: number, source: { file?: File; text?: string }) => {
+    const form = new FormData()
+    if (source.file) form.append('file', source.file)
+    if (source.text) form.append('text', source.text)
+    return request<{ chapters: string[] }>(`/subjects/${subjectId}/chapters/extract`, { method: 'POST', form })
+  },
 }

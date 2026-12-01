@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 
+import TimetableImport from '../components/TimetableImport'
 import { Button, Card, EmptyState, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { api } from '../lib/api'
 import { WEEKDAYS, formatHour } from '../lib/format'
@@ -35,6 +36,8 @@ export default function TimetablePage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Emploi du temps" subtitle="Tes créneaux de cours de la semaine : l'écran Aujourd'hui te propose d'enregistrer au bon moment." />
+
+      <TimetableImport />
 
       <Card>
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2">

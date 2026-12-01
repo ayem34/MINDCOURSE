@@ -32,3 +32,20 @@ class Chapter(TimestampMixin, Base):
     )
     position: Mapped[int] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(255))
+
+
+class GlossaryTerm(TimestampMixin, Base):
+    """Terme technique d'une matière, bien orthographié.
+
+    Sert à l'étudiante (définitions) et à l'IA : il est donné à la transcription
+    pour qu'elle écrive « Dickey-Fuller » et non « dikifoulère ».
+    """
+
+    __tablename__ = "glossary_terms"
+    __table_args__ = (UniqueConstraint("subject_id", "term"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
+    term: Mapped[str] = mapped_column(String(120))
+    definition: Mapped[str] = mapped_column(String(1000), default="")
+    added_by_ai: Mapped[bool] = mapped_column(default=False)

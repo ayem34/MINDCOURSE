@@ -201,3 +201,14 @@ export type Today = {
   upcoming_exams: Task[]
   pending_suggestions: Task[]
 }
+
+export type GlossaryTerm = { id: number; term: string; definition: string; added_by_ai: boolean }
+
+export type SlotProposal = {
+  subject_name: string
+  subject_id: number | null
+  weekday: number
+  start_time: string
+  end_time: string
+  room: string
+}
