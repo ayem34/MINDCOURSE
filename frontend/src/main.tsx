@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { AuthProvider } from './lib/auth'
 import { startBackgroundSync } from './lib/offlineQueue'
+import { startReminders } from './lib/reminders'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -12,6 +13,7 @@ const queryClient = new QueryClient({
 })
 
 startBackgroundSync()
+startReminders()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -10,6 +10,7 @@ import NotesPanel from '../components/NotesPanel'
 import type { SourceHandlers } from '../components/NotesView'
 import ProcessingBanner from '../components/ProcessingBanner'
 import SourceViewer, { type OpenSource } from '../components/SourceViewer'
+import { LectureTasks } from '../components/Tasks'
 import TranscriptView from '../components/TranscriptView'
 import { Badge, Button, Card, ErrorBox, Field, Input, Spinner, Textarea } from '../components/ui'
 import { api } from '../lib/api'
@@ -82,6 +83,7 @@ type LectureTab = { id: string; label: string; render: (context: LectureTabConte
 const LECTURE_TABS: LectureTab[] = [
   { id: 'notes', label: 'Notes', render: ({ lecture, sources }) => <NotesPanel lecture={lecture} sources={sources} /> },
   { id: 'explications', label: 'Explications', render: ({ lecture }) => <ExplanationsPanel lectureId={lecture.id} /> },
+  { id: 'taches', label: 'Tâches', render: ({ lecture }) => <LectureTasks lectureId={lecture.id} subjectId={lecture.subject_id} /> },
   { id: 'transcription', label: 'Transcription', render: ({ lecture, sources }) => <TranscriptView lectureId={lecture.id} onTime={(ms) => sources.onTime?.(ms)} /> },
   { id: 'capture', label: 'Enregistrement', render: ({ lecture, player }) => <CapturePanel lecture={lecture} player={player} /> },
   { id: 'documents', label: 'Documents', render: ({ lecture, subject }) => <DocumentsPanel subjectId={subject.id} lectureId={lecture.id} /> },

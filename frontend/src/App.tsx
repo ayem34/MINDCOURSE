@@ -9,6 +9,9 @@ import LecturePage from './pages/LecturePage'
 import RecordPage from './pages/RecordPage'
 import SubjectPage from './pages/SubjectPage'
 import SubjectsPage from './pages/SubjectsPage'
+import TasksPage from './pages/TasksPage'
+import TimetablePage from './pages/TimetablePage'
+import TodayPage from './pages/TodayPage'
 
 function RequireAuth() {
   const { user, loading } = useAuth()
@@ -26,7 +29,9 @@ const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
-          { index: true, element: <Navigate to="/matieres" replace /> },
+          { index: true, element: <TodayPage /> },
+          { path: '/taches', element: <TasksPage /> },
+          { path: '/emploi-du-temps', element: <TimetablePage /> },
           { path: '/matieres', element: <SubjectsPage /> },
           { path: '/assistant', element: <AssistantPage /> },
           { path: '/matieres/:subjectId', element: <SubjectPage /> },

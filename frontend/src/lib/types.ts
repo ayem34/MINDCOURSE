@@ -152,3 +152,52 @@ export type Explanation = {
   created_at: string
   citations: Citation[]
 }
+
+export type TaskKind = 'homework' | 'reading' | 'exam' | 'other'
+export type TaskPriority = 'low' | 'normal' | 'high'
+
+export type Task = {
+  id: number
+  title: string
+  notes: string
+  kind: TaskKind
+  priority: TaskPriority
+  status: 'todo' | 'done'
+  due_date: string | null
+  completed_at: string | null
+  subject_id: number | null
+  lecture_id: number | null
+  suggestion_status: 'pending' | 'accepted' | 'rejected' | null
+  evidence_quote: string | null
+  evidence_ms: number | null
+  created_at: string
+}
+
+export type TaskInput = {
+  title: string
+  notes?: string
+  kind?: TaskKind
+  priority?: TaskPriority
+  due_date?: string | null
+  subject_id?: number | null
+  lecture_id?: number | null
+}
+
+export type Slot = {
+  id: number
+  subject_id: number
+  weekday: number
+  start_time: string
+  end_time: string
+  room: string
+}
+
+export type Today = {
+  date: string
+  slots: { slot: Slot; subject_name: string; subject_color: string; lecture_id: number | null }[]
+  overdue: Task[]
+  due_today: Task[]
+  upcoming: Task[]
+  upcoming_exams: Task[]
+  pending_suggestions: Task[]
+}

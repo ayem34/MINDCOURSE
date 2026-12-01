@@ -3,7 +3,7 @@
 Importé une fois au démarrage (app/main.py).
 """
 
-from app.services import assistant_service, indexing_service
+from app.services import assistant_service, indexing_service, task_suggestion_service
 from app.services.processing_service import register_step
 
 
@@ -14,3 +14,4 @@ def _index(db, lecture, progress) -> None:
 
 register_step("Indexation pour l'assistant", _index)
 register_step("Explication des passages non compris", lambda db, lecture, progress: assistant_service.explain_confused_markers(db, lecture))
+register_step("Repérage des devoirs et examens annoncés", lambda db, lecture, progress: task_suggestion_service.suggest_tasks(db, lecture))

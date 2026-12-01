@@ -3,7 +3,9 @@ import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../lib/auth'
 
 const NAV = [
+  { to: '/', label: "Aujourd'hui" },
   { to: '/matieres', label: 'Matières' },
+  { to: '/taches', label: 'Tâches' },
   { to: '/assistant', label: 'Assistant' },
 ]
 

@@ -17,7 +17,11 @@ import type {
   ProcessingJob,
   Photo,
   RecordingSummary,
+  Slot,
   Subject,
+  Task,
+  TaskInput,
+  Today,
   TokenPair,
   TranscriptSegment,
   User,
@@ -201,4 +205,21 @@ export const api = {
     request<Explanation>(`/lectures/${lectureId}/explain`, { method: 'POST', body: { excerpt, mode } }),
   explanations: (lectureId: number) => request<Explanation[]>(`/lectures/${lectureId}/explanations`),
   deleteExplanation: (id: number) => request<void>(`/explanations/${id}`, { method: 'DELETE' }),
+
+  today: () => request<Today>('/today'),
+  tasks: (filters: { status?: 'todo' | 'done'; subject_id?: number; lecture_id?: number } = {}) => {
+    const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))
+    return request<Task[]>(`/tasks${params.size ? `?${params}` : ''}`)
+  },
+  createTask: (data: TaskInput) => request<Task>('/tasks', { method: 'POST', body: data }),
+  updateTask: (id: number, data: Partial<TaskInput> & { status?: 'todo' | 'done' }) =>
+    request<Task>(`/tasks/${id}`, { method: 'PATCH', body: data }),
+  deleteTask: (id: number) => request<void>(`/tasks/${id}`, { method: 'DELETE' }),
+  suggestions: (lectureId?: number) => request<Task[]>(`/tasks/suggestions${lectureId ? `?lecture_id=${lectureId}` : ''}`),
+  acceptSuggestion: (id: number, edits?: Partial<TaskInput>) => request<Task>(`/tasks/${id}/accept`, { method: 'POST', body: edits ?? {} }),
+  rejectSuggestion: (id: number) => request<Task>(`/tasks/${id}/reject`, { method: 'POST' }),
+
+  timetable: () => request<Slot[]>('/timetable'),
+  createSlot: (data: Omit<Slot, 'id'>) => request<Slot>('/timetable', { method: 'POST', body: data }),
+  deleteSlot: (id: number) => request<void>(`/timetable/${id}`, { method: 'DELETE' }),
 }
