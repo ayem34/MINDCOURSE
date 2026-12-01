@@ -1,55 +1,40 @@
-import { useEffect, useState } from 'react'
+import { Navigate, Outlet, RouterProvider, createBrowserRouter } from 'react-router'
 
-import { api, type HealthResponse } from './lib/api'
+import Layout from './components/Layout'
+import { Spinner } from './components/ui'
+import { useAuth } from './lib/auth'
+import AuthPage from './pages/AuthPage'
+import LecturePage from './pages/LecturePage'
+import SubjectPage from './pages/SubjectPage'
+import SubjectsPage from './pages/SubjectsPage'
 
-type State =
-  | { kind: 'loading' }
-  | { kind: 'ready'; health: HealthResponse }
-  | { kind: 'error' }
-
-function StatusLine({ label, ok }: { label: string; ok: boolean }) {
-  return (
-    <li className="flex items-center justify-between py-2">
-      <span className="text-slate-700">{label}</span>
-      <span className={ok ? 'font-medium text-emerald-700' : 'font-medium text-red-700'}>
-        {ok ? 'Fonctionne' : 'Indisponible'}
-      </span>
-    </li>
-  )
+function RequireAuth() {
+  const { user, loading } = useAuth()
+  if (loading) return <Spinner />
+  if (!user) return <Navigate to="/connexion" replace />
+  return <Outlet />
 }
 
+const router = createBrowserRouter([
+  { path: '/connexion', element: <AuthPage mode="login" /> },
+  { path: '/inscription', element: <AuthPage mode="register" /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <Layout />,
+        children: [
+          { index: true, element: <Navigate to="/matieres" replace /> },
+          { path: '/matieres', element: <SubjectsPage /> },
+          { path: '/matieres/:subjectId', element: <SubjectPage /> },
+          { path: '/seances/:lectureId', element: <LecturePage /> },
+          { path: '*', element: <Navigate to="/" replace /> },
+        ],
+      },
+    ],
+  },
+])
+
 export default function App() {
-  const [state, setState] = useState<State>({ kind: 'loading' })
-
-  useEffect(() => {
-    api
-      .health()
-      .then((health) => setState({ kind: 'ready', health }))
-      .catch(() => setState({ kind: 'error' }))
-  }, [])
-
-  return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
-      <h1 className="text-3xl font-semibold text-slate-900">MindCourse</h1>
-      <p className="mt-2 text-slate-600">Ne perds plus le fil de tes cours.</p>
-
-      <section className="mt-8 rounded-lg border border-slate-200 p-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          État du système
-        </h2>
-        {state.kind === 'loading' && <p className="mt-3 text-slate-600">Vérification…</p>}
-        {state.kind === 'error' && (
-          <p className="mt-3 text-red-700">
-            L'API ne répond pas. Le backend est-il lancé sur le port 8000 ?
-          </p>
-        )}
-        {state.kind === 'ready' && (
-          <ul className="mt-2 divide-y divide-slate-100">
-            <StatusLine label="API" ok={state.health.status === 'ok'} />
-            <StatusLine label="Base de données" ok={state.health.database === 'ok'} />
-          </ul>
-        )}
-      </section>
-    </main>
-  )
+  return <RouterProvider router={router} />
 }

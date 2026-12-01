@@ -61,6 +61,7 @@ python -m venv .venv
 # Windows : .venv\Scripts\activate    |    Linux/Mac : source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 copy .env.example .env      # Linux/Mac : cp .env.example .env
+alembic upgrade head        # crée les tables
 uvicorn app.main:app --reload
 ```
 
@@ -78,7 +79,10 @@ Ouvrir <http://localhost:5173> : la page affiche l'état de l'API et de la base 
 
 ## Tests
 
+Les tests utilisent une base séparée `mindcourse_test` (à créer une fois) :
+
 ```bash
+docker compose exec db createdb -U mindcourse mindcourse_test
 cd backend
 pytest
 ```

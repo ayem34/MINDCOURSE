@@ -1,11 +1,11 @@
 // Point d'accès unique à l'API : toutes les requêtes passent par ici.
+// Gère les jetons : si le jeton d'accès a expiré (401), on le renouvelle
+// une fois avec le jeton de rafraîchissement, puis on rejoue la requête.
 
-export type HealthResponse = {
-  status: 'ok'
-  app: string
-  environment: string
-  database: 'ok' | 'indisponible'
-}
+import type { Chapter, HealthResponse, Lecture, Subject, TokenPair, User } from './types'
+
+const ACCESS_KEY = 'mindcourse.access'
+const REFRESH_KEY = 'mindcourse.refresh'
 
 export class ApiError extends Error {
   readonly status: number
@@ -16,17 +16,127 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api/v1${path}`, {
+export const tokens = {
+  access: () => localStorage.getItem(ACCESS_KEY),
+  refresh: () => localStorage.getItem(REFRESH_KEY),
+  save(pair: TokenPair) {
+    localStorage.setItem(ACCESS_KEY, pair.access_token)
+    localStorage.setItem(REFRESH_KEY, pair.refresh_token)
+  },
+  clear() {
+    localStorage.removeItem(ACCESS_KEY)
+    localStorage.removeItem(REFRESH_KEY)
+  },
+}
+
+// Appelée quand la session ne peut plus être renouvelée (déconnexion forcée).
+let onSessionExpired: () => void = () => {}
+export function setSessionExpiredHandler(handler: () => void) {
+  onSessionExpired = handler
+}
+
+let refreshing: Promise<boolean> | null = null
+
+async function refreshTokens(): Promise<boolean> {
+  const refresh = tokens.refresh()
+  if (!refresh) return false
+  // Une seule tentative de renouvellement à la fois, même si plusieurs requêtes échouent ensemble.
+  refreshing ??= fetch('/api/v1/auth/refresh', {
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    ...init,
+    body: JSON.stringify({ refresh_token: refresh }),
   })
-  if (!response.ok) {
-    throw new ApiError(response.status, `Erreur ${response.status} sur ${path}`)
+    .then(async (response) => {
+      if (!response.ok) return false
+      tokens.save((await response.json()) as TokenPair)
+      return true
+    })
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null
+    })
+  return refreshing
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  try {
+    const body = await response.json()
+    if (typeof body.detail === 'string') return body.detail
+    if (Array.isArray(body.detail) && body.detail[0]?.msg) return 'Certains champs sont invalides.'
+  } catch {
+    // corps vide ou non JSON
   }
-  return response.json() as Promise<T>
+  return `Erreur ${response.status}`
+}
+
+type RequestOptions = { method?: string; body?: unknown; form?: FormData; auth?: boolean }
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, form, auth = true } = options
+
+  const send = () => {
+    const headers: Record<string, string> = {}
+    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    const access = tokens.access()
+    if (auth && access) headers.Authorization = `Bearer ${access}`
+    return fetch(`/api/v1${path}`, {
+      method,
+      headers,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
+    })
+  }
+
+  let response = await send()
+  if (response.status === 401 && auth) {
+    if (await refreshTokens()) {
+      response = await send()
+    } else {
+      tokens.clear()
+      onSessionExpired()
+    }
+  }
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+export async function requestBlob(path: string): Promise<Blob> {
+  const send = () =>
+    fetch(`/api/v1${path}`, { headers: { Authorization: `Bearer ${tokens.access() ?? ''}` } })
+  let response = await send()
+  if (response.status === 401 && (await refreshTokens())) response = await send()
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+  return response.blob()
 }
 
 export const api = {
-  health: () => request<HealthResponse>('/health'),
+  health: () => request<HealthResponse>('/health', { auth: false }),
+
+  register: (data: { email: string; full_name: string; password: string }) =>
+    request<TokenPair>('/auth/register', { method: 'POST', body: data, auth: false }),
+  login: (data: { email: string; password: string }) =>
+    request<TokenPair>('/auth/login', { method: 'POST', body: data, auth: false }),
+  logout: (refresh_token: string) =>
+    request<void>('/auth/logout', { method: 'POST', body: { refresh_token }, auth: false }),
+  me: () => request<User>('/auth/me'),
+
+  subjects: () => request<Subject[]>('/subjects'),
+  subject: (id: number) => request<Subject>(`/subjects/${id}`),
+  createSubject: (data: { name: string; teacher?: string | null; color?: string }) =>
+    request<Subject>('/subjects', { method: 'POST', body: data }),
+  updateSubject: (id: number, data: Partial<Pick<Subject, 'name' | 'teacher' | 'color'>>) =>
+    request<Subject>(`/subjects/${id}`, { method: 'PATCH', body: data }),
+  deleteSubject: (id: number) => request<void>(`/subjects/${id}`, { method: 'DELETE' }),
+  replacePlan: (id: number, chapters: { id?: number; title: string }[]) =>
+    request<Chapter[]>(`/subjects/${id}/chapters`, { method: 'PUT', body: chapters }),
+
+  lectures: (subjectId: number) => request<Lecture[]>(`/subjects/${subjectId}/lectures`),
+  createLecture: (subjectId: number, data: { title?: string; chapter_id?: number | null } = {}) =>
+    request<Lecture>(`/subjects/${subjectId}/lectures`, { method: 'POST', body: data }),
+  lecture: (id: number) => request<Lecture>(`/lectures/${id}`),
+  updateLecture: (
+    id: number,
+    data: Partial<Pick<Lecture, 'title' | 'held_on' | 'chapter_id' | 'personal_notes'>>,
+  ) => request<Lecture>(`/lectures/${id}`, { method: 'PATCH', body: data }),
+  deleteLecture: (id: number) => request<void>(`/lectures/${id}`, { method: 'DELETE' }),
 }
