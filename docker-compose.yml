@@ -1,0 +1,20 @@
+# Services de développement. Lancer : docker compose up -d db
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: mindcourse-db
+    environment:
+      POSTGRES_USER: mindcourse
+      POSTGRES_PASSWORD: mindcourse
+      POSTGRES_DB: mindcourse
+    ports:
+      - "5432:5432"
+    volumes:
+      - mindcourse_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindcourse"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  mindcourse_db:
